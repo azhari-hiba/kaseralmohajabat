@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Block HTTP duplicates
+Disallow: http://
+
+Sitemap: https://kaser-almohajabat.com/sitemap.xml
