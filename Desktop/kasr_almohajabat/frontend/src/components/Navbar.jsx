@@ -38,13 +38,22 @@ const Navbar = ({ lang = 'fr', setLang }) => {
 
   const t = {
     home: lang === 'ar' ? 'الرئيسية' : 'ACCUEIL',
-    switchLang: lang === 'ar' ? 'FR' : 'AR',
-    casa: lang === 'ar' ? 'الدار البيضاء: 20 درهم' : 'Casa: 20DH',
-    zone30:
-      lang === 'ar'
-        ? 'المحمدية / دار بوعزة / حد السوالم / مديونة / الشلالات / عين حرودة: 30 درهم'
-        : 'Mohammedia / Dar Bouazza / Had Soualem / Mediouna / Chllalat / Ain Harrouda: 30DH',
-    other: lang === 'ar' ? 'باقي المدن: 35 درهم' : 'Autres villes: 35DH',
+
+switchLang: lang === 'ar' ? 'FR' : 'AR',
+
+casa: lang === 'ar' 
+  ? 'الدار البيضاء / ليساسفة: 20 درهم' 
+  : 'Casablanca / Lissasfa : 20 MAD',
+
+zone30:
+  lang === 'ar'
+    ? 'المحمدية / دار بوعزة / حد السوالم / مديونة / الشلالات / عين حرودة / طماريس / الرحمة / تيط مليل / الدروة / بوسكورة: 30 درهم'
+    : 'Mohammedia / Dar Bouazza / Had Soualem / Mediouna / Chllalat / Ain Harrouda / Tamaris / Errahma / Tit Mellil / Deroua / Bouskoura : 30 MAD',
+
+other: 
+  lang === 'ar' 
+    ? 'باقي المدن: 35 درهم' 
+    : 'Autres villes : 35 MAD',
   };
 
   return (

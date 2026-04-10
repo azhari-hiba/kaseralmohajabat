@@ -15,9 +15,9 @@ return new class extends Migration
         $table->string('customer_name');
         $table->string('phone');
         $table->text('address');
-        $table->foreignId('city_id')->constrained(); // ربط مع المدينة
+        $table->foreignId('city_id')->constrained(); 
         $table->decimal('total_price', 10, 2);
-        $table->string('status')->default('pending'); // pending, delivered, cancelled
+        $table->string('status')->default('pending');
         $table->timestamps();
     });
 }

@@ -27,14 +27,19 @@ const Footer = ({ lang = "fr" }) => {
         ? "جميع الحقوق محفوظة ©"
         : "Tous droits réservés ©",
 
-    casa: lang === "ar" ? "الدار البيضاء : 20 درهم" : "Casablanca : 20 MAD",
+   casa: lang === "ar" 
+  ? "الدار البيضاء / ليساسفة : 20 درهم" 
+  : "Casablanca / Lissasfa : 20 MAD",
 
-    zone30:
-      lang === "ar"
-        ? "المحمدية / دار بوعزة / مديونة / الهراويين / عين حرودة : 30 درهم"
-        : "Mohammedia / Dar Bouazza / Mediouna / Lissasfa / Ain Harrouda : 30 MAD",
+zone30:
+  lang === "ar"
+    ? "المحمدية / دار بوعزة / حد السوالم / مديونة / الشلالات / عين حرودة / طماريس / الرحمة / تيط مليل / الدروة / بوسكورة : 30 درهم"
+    : "Mohammedia / Dar Bouazza / Had Soualem / Mediouna / Chllalat / Ain Harrouda / Tamaris / Errahma / Tit Mellil / Deroua / Bouskoura : 30 MAD",
 
-    other: lang === "ar" ? "باقي المدن : 35 درهم" : "Autres villes : 35 MAD"
+other: 
+  lang === "ar" 
+    ? "باقي المدن : 35 درهم" 
+    : "Autres villes : 35 MAD"
   };
 
   return (
@@ -180,7 +185,14 @@ const Footer = ({ lang = "fr" }) => {
 </a>{' '}
   2026
   <br />
-  <span className="text-gray-500 text-xs">BY: H.A</span>
+  <a 
+  href="https://www.instagram.com/hipatyadev_agency?igsh=MmE0Y3h5M3I0b2xi"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="text-gray-400 text-xs hover:text-gray-300 transition duration-300"
+>
+  HIPATYADEV
+</a>
 </div>
 
     </footer>

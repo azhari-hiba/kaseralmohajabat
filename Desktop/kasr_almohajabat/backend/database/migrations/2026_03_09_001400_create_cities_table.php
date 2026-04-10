@@ -15,7 +15,7 @@ return new class extends Migration
     $table->id();
     $table->string('name_ar');
     $table->string('name_fr');
-    $table->decimal('shipping_price', 8, 2); // سعر التوصيل للمدينة
+    $table->decimal('shipping_price', 8, 2); 
 });
     }
 

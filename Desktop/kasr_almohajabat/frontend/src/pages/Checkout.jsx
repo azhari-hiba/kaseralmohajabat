@@ -6,13 +6,19 @@ import { createOrder } from '../services/api';
 
 const cities = [
   { id: 1, name_ar: 'الدار البيضاء', name_fr: 'Casablanca', price: 20 },
-  { id: 2, name_ar: 'المحمدية', name_fr: 'Mohammedia', price: 30 },
-  { id: 3, name_ar: 'دار بوعزة', name_fr: 'Dar Bouazza', price: 30 },
-  { id: 4, name_ar: 'حد السوالم', name_fr: 'Had Soualem', price: 30 },
-  { id: 5, name_ar: 'مديونة', name_fr: 'Mediouna', price: 30 },
-  { id: 6, name_ar: 'الشلالات', name_fr: 'Chllalat', price: 30 },
-  { id: 7, name_ar: 'عين حرودة', name_fr: 'Ain Harrouda', price: 30 },
-  { id: 8, name_ar: 'باقي المدن', name_fr: 'Autres villes', price: 35 },
+  { id: 2, name_ar: 'ليساسفة', name_fr: 'Lissasfa', price: 20 },
+  { id: 3, name_ar: 'المحمدية', name_fr: 'Mohammedia', price: 30 },
+  { id: 4, name_ar: 'دار بوعزة', name_fr: 'Dar Bouazza', price: 30 },
+  { id: 5, name_ar: 'حد السوالم', name_fr: 'Had Soualem', price: 30 },
+  { id: 6, name_ar: 'مديونة', name_fr: 'Mediouna', price: 30 },
+  { id: 7, name_ar: 'الشلالات', name_fr: 'Chllalat', price: 30 },
+  { id: 8, name_ar: 'عين حرودة', name_fr: 'Ain Harrouda', price: 30 },
+  { id: 9, name_ar: 'طماريس', name_fr: 'Tamaris', price: 30 },
+  { id: 10, name_ar: 'الرحمة', name_fr: 'Errahma', price: 30 },
+  { id: 11, name_ar: 'تيط مليل', name_fr: 'Tit Mellil', price: 30 },
+  { id: 12, name_ar: 'الدروة ', name_fr: 'Deroua', price: 30 },
+  { id: 13, name_ar: 'بوسكورة', name_fr: 'Bouskoura', price: 30 },
+  { id: 14, name_ar: 'باقي المدن', name_fr: 'Autres villes', price: 35 },
 ];
 
 const Checkout = ({ lang = 'fr' }) => {
@@ -32,7 +38,7 @@ const Checkout = ({ lang = 'fr' }) => {
     [form.city_id]
   );
 
-  const isOtherCity = String(form.city_id) === '8';
+  const isOtherCity = String(form.city_id) === '14';
   const shippingPrice = selectedCity?.price || 0;
   const subtotal = totalPrice();
   const finalTotal = subtotal + shippingPrice;

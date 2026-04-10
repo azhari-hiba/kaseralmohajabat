@@ -12,8 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // حيدي السطر اللي كان كيعطيك Error وخليها خاوية بحال هكا
-        // Laravel 11 كيتكلف بالـ CORS راسو
+       
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
