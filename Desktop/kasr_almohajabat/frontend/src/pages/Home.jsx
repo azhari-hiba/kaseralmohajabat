@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
-import api, { getProducts, STORAGE_URL } from "../services/api";
+import api, { getProducts, getTestimonials, STORAGE_URL } from "../services/api";
 import ProductCard from "../components/ProductCard";
 import Pagination from "../components/Pagination";
 import heroImage from "../assets/hero-kasr.jpeg";
@@ -11,39 +11,50 @@ const DESKTOP_TESTIMONIALS_PER_VIEW = 4;
 
 const Home = ({ lang = "fr" }) => {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadingProducts, setLoadingProducts] = useState(true); 
+  const [loadingTestimonials, setLoadingTestimonials] = useState(true);
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [testimonials, setTestimonials] = useState([]);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
+  setIsMobile(window.innerWidth < 768);
+}, []);
 
-      try {
-        const productsRes = await getProducts();
-        setProducts(Array.isArray(productsRes.data) ? productsRes.data : []);
-      } catch (error) {
-        console.error("Error fetching products:", error);
-        setProducts([]);
-      }
+  useEffect(() => {
+    const fetchProductsData = async () => {
+  try {
+    const productsRes = await getProducts();
 
+    console.log("API RESPONSE:", productsRes.data);
+
+  setProducts(Array.isArray(productsRes.data) ? productsRes.data : []);
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    setProducts([]);
+  } finally {
+    setLoadingProducts(false);
+  }
+};
+
+    const fetchTestimonialsData = async () => {
       try {
-        const testimonialsRes = await api.get("/testimonials");
+        const testimonialsRes = await getTestimonials();
         setTestimonials(
-          Array.isArray(testimonialsRes.data) ? testimonialsRes.data : [],
+          Array.isArray(testimonialsRes.data) ? testimonialsRes.data : []
         );
       } catch (error) {
         console.error("Error fetching testimonials:", error);
         setTestimonials([]);
       } finally {
-        setLoading(false);
+        setLoadingTestimonials(false);
       }
     };
 
-    fetchData();
+    fetchProductsData();
+    fetchTestimonialsData();
   }, []);
 
   useEffect(() => {
@@ -69,7 +80,7 @@ const Home = ({ lang = "fr" }) => {
         product.collection,
       ]
         .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(q)),
+        .some((value) => String(value).toLowerCase().includes(q))
     );
   }, [products, search]);
 
@@ -92,11 +103,11 @@ const Home = ({ lang = "fr" }) => {
   const canSlideTestimonials = testimonials.length > testimonialsPerView;
   const maxTestimonialIndex = Math.max(
     0,
-    testimonials.length - testimonialsPerView,
+    testimonials.length - testimonialsPerView
   );
   const visibleTestimonials = testimonials.slice(
     testimonialIndex,
-    testimonialIndex + testimonialsPerView,
+    testimonialIndex + testimonialsPerView
   );
 
   const handlePrevTestimonials = () => {
@@ -104,16 +115,10 @@ const Home = ({ lang = "fr" }) => {
   };
 
   const handleNextTestimonials = () => {
-    setTestimonialIndex((prev) => Math.min(prev + 1, maxTestimonialIndex));
-  };
-
-  if (loading) {
-    return (
-      <div className="p-10 text-center" dir={lang === "ar" ? "rtl" : "ltr"}>
-        {lang === "ar" ? "جارٍ التحميل..." : "Chargement..."}
-      </div>
+    setTestimonialIndex((prev) =>
+      Math.min(prev + 1, maxTestimonialIndex)
     );
-  }
+  };
 
   return (
     <div dir={lang === "ar" ? "rtl" : "ltr"}>
@@ -129,13 +134,7 @@ const Home = ({ lang = "fr" }) => {
 
           <div className="absolute inset-0 flex items-center justify-center text-center px-6">
             <div className="bg-black/20 px-8 py-8 rounded-2xl">
-              <br />
-              <br />
-              <br />
-              <br />
-              <br />
-              <br />
-              <br />
+              <br /><br /><br /><br /><br /><br /><br />
 
               <a
                 href="#products-section"
@@ -161,7 +160,9 @@ const Home = ({ lang = "fr" }) => {
             <input
               type="text"
               placeholder={
-                lang === "ar" ? "ابحثي عن منتج..." : "Rechercher un article..."
+                lang === "ar"
+                  ? "ابحثي عن منتج..."
+                  : "Rechercher un article..."
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -172,13 +173,16 @@ const Home = ({ lang = "fr" }) => {
           </div>
         </div>
 
+        {/* TITLE */}
         <div id="products-section" className="text-center mb-8">
           <h2 className="text-3xl font-bold">
             {lang === "ar" ? "أحدث المنتجات" : "Nouveautés"}
           </h2>
         </div>
 
-        {filteredProducts.length === 0 ? (
+        {loadingProducts ? (
+          <p className="text-center">Chargement...</p>
+        ) : products.length === 0 ? (
           <p className="text-center text-gray-500">
             {lang === "ar"
               ? "لم يتم العثور على أي منتج."
@@ -188,7 +192,11 @@ const Home = ({ lang = "fr" }) => {
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {paginatedProducts.map((product) => (
-                <ProductCard key={product.id} product={product} lang={lang} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  lang={lang}
+                />
               ))}
             </div>
 
@@ -200,76 +208,51 @@ const Home = ({ lang = "fr" }) => {
             />
 
             {testimonials.length > 0 && (
-              <section className="w-full bg-[#f5f2f1] py-12 md:py-16 mt-12 rounded-[8px]">
-                <div className="max-w-[1500px] mx-auto px-4 md:px-8">
-                  <div className="text-center mb-10">
-                    <h2 className="text-3xl md:text-4xl font-bold text-black">
-                      {lang === "ar" ? "آراء الزبونات" : "Avis clients"}
-                    </h2>
-                  </div>
+  <section className="w-full bg-[#f5f2f1] py-12 md:py-16 mt-12 rounded-[8px]">
+    <div className="max-w-[1500px] mx-auto px-4 md:px-8">
 
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={handlePrevTestimonials}
-                      disabled={!canSlideTestimonials || testimonialIndex === 0}
-                      className={`absolute top-1/2 -translate-y-1/2 z-10 bg-white shadow-md border-0 rounded-full w-11 h-11 md:w-12 md:h-12 flex items-center justify-center ${
-                        lang === "ar" ? "right-0" : "left-0"
-                      } ${
-                        !canSlideTestimonials || testimonialIndex === 0
-                          ? "opacity-40 cursor-not-allowed"
-                          : "opacity-100"
-                      }`}
-                    >
-                      <ChevronLeft size={24} className="text-gray-700" />
-                    </button>
+      {/* TITLE */}
+      <div className="text-center mb-6">
+        <h2 className="text-3xl md:text-4xl font-bold text-black">
+          {lang === "ar" ? "آراء الزبونات" : "Avis clients"}
+        </h2>
+      </div>
 
-                    <button
-                      type="button"
-                      onClick={handleNextTestimonials}
-                      disabled={
-                        !canSlideTestimonials ||
-                        testimonialIndex >= maxTestimonialIndex
-                      }
-                      className={`absolute top-1/2 -translate-y-1/2 z-10 bg-white shadow-md border-0 rounded-full w-11 h-11 md:w-12 md:h-12 flex items-center justify-center ${
-                        lang === "ar" ? "left-0" : "right-0"
-                      } ${
-                        !canSlideTestimonials ||
-                        testimonialIndex >= maxTestimonialIndex
-                          ? "opacity-40 cursor-not-allowed"
-                          : "opacity-100"
-                      }`}
-                    >
-                      <ChevronRight size={24} className="text-gray-700" />
-                    </button>
+      {canSlideTestimonials && (
+        <div className="flex justify-between items-center mb-6">
+          <button
+            onClick={handlePrevTestimonials}
+            className="p-2 bg-white rounded-full shadow hover:scale-105 transition"
+          >
+            <ChevronLeft />
+          </button>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 px-12 md:px-16 items-start">
-                      {visibleTestimonials.map((item) => (
-                        <div
-                          key={item.id}
-                          className="bg-transparent flex items-center justify-center"
-                        >
-                          <div className="w-full max-w-[180px] sm:max-w-[190px] md:max-w-[220px] flex justify-center">
-                            <img
-                              src={
-                                item.image
-                                  ? `${STORAGE_URL}/${item.image}`
-                                  : "/placeholder.jpg"
-                              }
-                              alt="Avis client"
-                              className="w-full h-auto object-contain rounded-none shadow-none bg-transparent"
-                              onError={(e) => {
-                                e.target.src = "/placeholder.jpg";
-                              }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </section>
-            )}
+          <button
+            onClick={handleNextTestimonials}
+            className="p-2 bg-white rounded-full shadow hover:scale-105 transition"
+          >
+            <ChevronRight />
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 transition-all duration-500">
+        {visibleTestimonials.map((item) => (
+          <img
+            key={item.id}
+            src={
+              item.image
+                ? `${STORAGE_URL}/${item.image}`
+                : "/placeholder.jpg"
+            }
+            className="w-full"
+          />
+        ))}
+      </div>
+
+    </div>
+  </section>
+)}
           </>
         )}
       </div>

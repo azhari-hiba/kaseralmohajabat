@@ -28,7 +28,6 @@ function Layout({ lang, setLang }) {
         <Route path="/checkout" element={<Checkout lang={lang} />} />
         <Route path="/admin-kaser-secret" element={<AdminPage lang={lang} />} />
       </Routes>
-      {/* <ScrollButton/> */}
       {!isAdminPage && <Footer lang={lang} />}
       {!isAdminPage && <WhatsAppButton lang={lang}/>}
     </>

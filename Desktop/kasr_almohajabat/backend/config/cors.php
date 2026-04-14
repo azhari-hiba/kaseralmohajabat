@@ -14,7 +14,9 @@ return [
         'http://localhost:5175',
         'http://127.0.0.1:5175',
         'https://kaser-almohajabat.com',
-        'http://kaser-almohajabat.com',  ],
+        'http://kaser-almohajabat.com', 
+        'http://www.kaser-almohajabat.com',
+        'https://www.kaser-almohajabat.com', ],
 
     'allowed_origins_patterns' => [],
 

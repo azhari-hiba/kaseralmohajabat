@@ -117,7 +117,16 @@ const AdminPage = ({ lang = 'ar' }) => {
         getCategories(),
       ]);
 
-      setProducts(Array.isArray(productsRes.data) ? productsRes.data : []);
+     const data = productsRes.data;
+
+if (Array.isArray(data)) {
+  setProducts(data);
+} else if (data.products && Array.isArray(data.products)) {
+  setProducts(data.products);
+} else {
+  console.error("Unexpected API format:", data);
+  setProducts([]);
+}
       setCategories(Array.isArray(categoriesRes.data) ? categoriesRes.data : []);
     } catch (error) {
       console.error(error);
