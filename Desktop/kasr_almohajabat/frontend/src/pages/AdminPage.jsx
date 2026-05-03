@@ -19,12 +19,14 @@ import api, {
   getProducts,
   getCategories,
   getOrders,
+  adminLogin,
+  adminLogout,
   STORAGE_URL,
 } from '../services/api';
 import { Link } from 'react-router-dom';
 import { Home } from 'lucide-react';
 
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
+// Auth handled by API (email + hashed password in DB)
 
 const initialProductState = {
   name_ar: '',
@@ -76,7 +78,9 @@ const sumVariantStocks = (sizeStocks) =>
 
 const AdminPage = ({ lang = 'ar' }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [emailInput, setEmailInput]       = useState('');
   const [passwordInput, setPasswordInput] = useState('');
+  const [loginError, setLoginError]       = useState('');
 
   const [view, setView] = useState('stock');
   const [loading, setLoading] = useState(true);
@@ -102,8 +106,8 @@ const AdminPage = ({ lang = 'ar' }) => {
   const isRTL = lang === 'ar';
 
   useEffect(() => {
-    const isAuth = sessionStorage.getItem('isAdminKasr');
-    if (isAuth === 'true') {
+    const token = sessionStorage.getItem('adminToken');
+    if (token) {
       setIsAuthenticated(true);
     }
   }, []);
@@ -191,29 +195,33 @@ if (Array.isArray(data)) {
     setEditingTestimonial(null);
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setLoginError('');
 
-    if (passwordInput === ADMIN_PASSWORD) {
+    try {
+      const res = await adminLogin(emailInput, passwordInput);
+      const { token } = res.data;
+      sessionStorage.setItem('adminToken', token);
       setIsAuthenticated(true);
-      sessionStorage.setItem('isAdminKasr', 'true');
       Swal.fire({
         icon: 'success',
         title: 'Bienvenue',
         timer: 1000,
         showConfirmButton: false,
       });
-    } else {
-      Swal.fire({
-        icon: 'error',
-        text: 'Mot de passe incorrect',
-      });
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message || 'Email ou mot de passe incorrect.';
+      setLoginError(msg);
     }
   };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem('isAdminKasr');
+  const handleLogout = async () => {
+    try { await adminLogout(); } catch (_) {}
+    sessionStorage.removeItem('adminToken');
     setIsAuthenticated(false);
+    setEmailInput('');
     setPasswordInput('');
   };
 
@@ -814,8 +822,17 @@ if (Array.isArray(data)) {
 
           <h1 className="text-2xl font-bold text-center mb-2">Admin Dashboard</h1>
           <p className="text-gray-500 text-center mb-6">
-            Entrez le mot de passe pour continuer
+            Entrez vos identifiants pour continuer
           </p>
+
+          <input
+            type="email"
+            value={emailInput}
+            onChange={(e) => setEmailInput(e.target.value)}
+            placeholder="Adresse email"
+            className="w-full border border-gray-200 rounded-2xl p-4 outline-none focus:border-[#800020] mb-3"
+            required
+          />
 
           <input
             type="password"
@@ -823,7 +840,12 @@ if (Array.isArray(data)) {
             onChange={(e) => setPasswordInput(e.target.value)}
             placeholder="Mot de passe"
             className="w-full border border-gray-200 rounded-2xl p-4 outline-none focus:border-[#800020]"
+            required
           />
+
+          {loginError && (
+            <p className="text-red-500 text-sm mt-3 text-center">{loginError}</p>
+          )}
 
           <button className="w-full mt-4 bg-[#800020] hover:bg-black text-white rounded-2xl py-4 font-semibold transition">
             Se connecter
